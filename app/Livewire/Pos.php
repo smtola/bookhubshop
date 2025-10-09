@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Http;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Livewire\Carbon;
+// use App\Livewire\Carbon;
+use Carbon\Carbon;
 
 class Pos extends Component
 {
@@ -156,7 +157,7 @@ class Pos extends Component
         $printUrl = null;
         $formattedDate = Carbon::now()->format('d-m-Y');
 
-        DB::transaction(function () use (&$printUrl) {
+        DB::transaction(function () use (&$printUrl, $formattedDate) {
             $subtotal = $this->getSubtotalProperty();
             $discount = (float) $this->discount;
             if ($discount < 0) {
