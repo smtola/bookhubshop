@@ -9,13 +9,15 @@
     <title>{{ config('app.name') }}</title>
 
     <style>
-        @page{
-            size:80mm auto;
+        @page {
+            size: 80mm 90mm; 
+            margin: 0;
         }
         *,body {
             font-family: 'Khmer OS', sans-serif;
             font-size: 12px;
             width: 80mm;
+            height: 100%;
             margin: 0 auto;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;

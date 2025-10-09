@@ -8,12 +8,12 @@ use Mpdf\Mpdf;
 
 class PrintStickerController extends Controller
 {
-    protected function generateMpdf($html, $widthMm)
+    protected function generateMpdf($html, $widthMm, $heightMm)
     {
         // Convert mm to points is handled automatically by mPDF
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
-            'format' => [$widthMm, 0], // Width x Height in mm
+            'format' => [$widthMm, $heightMm], // Width x Height in mm
             'margin_left' => 0,
             'margin_right' => 0,
             'margin_top' => 0,
@@ -49,7 +49,7 @@ class PrintStickerController extends Controller
             'totalAmount' => $totalAmount,
         ])->render();
 
-        $mpdf = $this->generateMpdf($html, 80); 
+        $mpdf = $this->generateMpdf($html, 80, 90); 
         return $mpdf->Output('sticker-' . $saleId . '-' . now()->format('Y-m-d') . '.pdf', 'I');
     }
 
@@ -60,7 +60,7 @@ class PrintStickerController extends Controller
 
         $html = view('exports.multi-sticker', ['sales' => $sales])->render();
 
-        $mpdf = $this->generateMpdf($html, 80);  
+        $mpdf = $this->generateMpdf($html, 80, 90);  
         return $mpdf->Output('stickers-' . now()->format('Y-m-d') . '.pdf', 'I');
     }
 }
