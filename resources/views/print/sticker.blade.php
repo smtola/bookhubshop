@@ -10,7 +10,7 @@
 
     <style>
         @page {
-            size: 80mm 90mm; 
+            size: 80mm 297mm; 
             margin: 0;
         }
         *,body {

@@ -11,7 +11,7 @@
 
     <style>
         @page{
-            size:80mm auto;
+            size:80mm 297mm;
         }
         *,body {
             font-family: 'Khmer OS', sans-serif;
