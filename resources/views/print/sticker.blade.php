@@ -17,7 +17,6 @@
             font-family: 'Khmer OS', sans-serif;
             font-size: 12px;
             width: 80mm;
-            height: 100%;
             margin: 0 auto;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
@@ -73,7 +72,7 @@
 
         .footer {
             font-weight: bold;
-            font-size: 10px;
+            font-size: 12px;
             margin-top: 4px;
             border-top: 1px dashed #ccc;
         }
@@ -170,9 +169,10 @@
     </div>
 
     <script>
-        window.onload = function() {
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded'); // check if script runs
             window.print();
-        }
+        });
     </script>
 </body>
 </html>
