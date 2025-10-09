@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Widgets\StatsOverview;
 use App\Filament\Widgets\SalesOverviewChart;
 use App\Filament\Widgets\ExpensesOverviewChart;
+use App\Filament\Widgets\RevenueOverviewChart;
 use App\Filament\Widgets\LowStockProductsWidget;
 use App\Filament\Widgets\StockMovementsOverview;
 use App\Filament\Widgets\StockMovementsChart;
@@ -24,6 +25,7 @@ class DashboardPage extends Page
             StatsOverview::class,
             StockMovementsOverview::class,
             SalesOverviewChart::class,
+            RevenueOverviewChart::class,
             ExpensesOverviewChart::class,
             StockMovementsChart::class,
             LowStockProductsWidget::class,

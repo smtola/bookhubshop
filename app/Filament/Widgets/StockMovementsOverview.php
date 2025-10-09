@@ -6,14 +6,36 @@ use App\Models\StockMovement;
 use App\Models\Product;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Filament\Forms\Components\Select;
+use Carbon\Carbon;
 
 class StockMovementsOverview extends BaseWidget
 {
-    protected int | string | array $columnSpan = [
-        'default' => 1,
-        'md' => 2,
-        'lg' => 2,
-    ];
+    protected int | string | array $columnSpan = 'full';
+    
+    // Filter property
+    public ?string $filter = '7_days';
+
+    /**
+     * Add filter form schema
+     */
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            Select::make('filter')
+                ->label('Date Range')
+                ->options([
+                    '7_days' => 'Last 7 Days',
+                    '30_days' => 'Last 30 Days',
+                    '12_months' => 'Last 12 Months',
+                    'last_year' => 'Last Year',
+                ])
+                ->default('7_days')
+                ->reactive()
+                ->afterStateUpdated(fn () => $this->emit('refreshWidget', static::class)),
+        ];
+    }
+
     protected function getStats(): array
     {
         $now = now();
@@ -71,34 +93,142 @@ class StockMovementsOverview extends BaseWidget
         $productsColor = $productsChange >= 0 ? 'success' : 'danger';
         $productsDescription = number_format(abs($productsChange), 2) . '% ' . ($productsChange >= 0 ? 'increase' : 'decrease');
 
-        // --- Last 7 Days Charts ---
-        $daysRange = range(6, 0, -1);
+        // --- Chart Data Based on Filter ---
+        $stockInChartData = [];
+        $stockOutChartData = [];
+        $netStockChartData = [];
+        $productsChartData = [];
 
-        $stockInLast7Days = collect($daysRange)
-            ->map(fn($daysAgo) => StockMovement::where('type', 'in')
-                ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
-                ->sum('quantity'))
-            ->toArray();
+        switch ($this->filter) {
+            case '7_days':
+                $daysRange = range(6, 0, -1);
+                $stockInChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => StockMovement::where('type', 'in')
+                        ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                        ->sum('quantity'))
+                    ->toArray();
 
-        $stockOutLast7Days = collect($daysRange)
-            ->map(fn($daysAgo) => StockMovement::where('type', 'out')
-                ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
-                ->sum('quantity'))
-            ->toArray();
+                $stockOutChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => StockMovement::where('type', 'out')
+                        ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                        ->sum('quantity'))
+                    ->toArray();
 
-        $netStockLast7Days = collect($daysRange)
-            ->map(fn($daysAgo) => 
-                StockMovement::where('type', 'in')
-                    ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
-                    ->sum('quantity') - 
-                StockMovement::where('type', 'out')
-                    ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
-                    ->sum('quantity'))
-            ->toArray();
+                $netStockChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => 
+                        StockMovement::where('type', 'in')
+                            ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                            ->sum('quantity') - 
+                        StockMovement::where('type', 'out')
+                            ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                            ->sum('quantity'))
+                    ->toArray();
 
-        $productsLast7Days = collect($daysRange)
-            ->map(fn($daysAgo) => Product::whereDate('created_at', $now->copy()->subDays($daysAgo))->count())
-            ->toArray();
+                $productsChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => Product::whereDate('created_at', $now->copy()->subDays($daysAgo))->count())
+                    ->toArray();
+                break;
+
+            case '30_days':
+                $daysRange = range(29, 0, -1);
+                $stockInChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => StockMovement::where('type', 'in')
+                        ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                        ->sum('quantity'))
+                    ->toArray();
+
+                $stockOutChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => StockMovement::where('type', 'out')
+                        ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                        ->sum('quantity'))
+                    ->toArray();
+
+                $netStockChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => 
+                        StockMovement::where('type', 'in')
+                            ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                            ->sum('quantity') - 
+                        StockMovement::where('type', 'out')
+                            ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                            ->sum('quantity'))
+                    ->toArray();
+
+                $productsChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => Product::whereDate('created_at', $now->copy()->subDays($daysAgo))->count())
+                    ->toArray();
+                break;
+
+            case '12_months':
+                for ($i = 11; $i >= 0; $i--) {
+                    $month = $now->copy()->subMonths($i);
+                    $stockInChartData[] = StockMovement::where('type', 'in')
+                        ->whereYear('movement_date', $month->year)
+                        ->whereMonth('movement_date', $month->month)
+                        ->sum('quantity');
+
+                    $stockOutChartData[] = StockMovement::where('type', 'out')
+                        ->whereYear('movement_date', $month->year)
+                        ->whereMonth('movement_date', $month->month)
+                        ->sum('quantity');
+
+                    $netStockChartData[] = end($stockInChartData) - end($stockOutChartData);
+
+                    $productsChartData[] = Product::whereYear('created_at', $month->year)
+                        ->whereMonth('created_at', $month->month)
+                        ->count();
+                }
+                break;
+
+            case 'last_year':
+                $year = $now->copy()->subYear()->year;
+                for ($month = 1; $month <= 12; $month++) {
+                    $stockInChartData[] = StockMovement::where('type', 'in')
+                        ->whereYear('movement_date', $year)
+                        ->whereMonth('movement_date', $month)
+                        ->sum('quantity');
+
+                    $stockOutChartData[] = StockMovement::where('type', 'out')
+                        ->whereYear('movement_date', $year)
+                        ->whereMonth('movement_date', $month)
+                        ->sum('quantity');
+
+                    $netStockChartData[] = end($stockInChartData) - end($stockOutChartData);
+
+                    $productsChartData[] = Product::whereYear('created_at', $year)
+                        ->whereMonth('created_at', $month)
+                        ->count();
+                }
+                break;
+
+            default: // '7_days'
+                $daysRange = range(6, 0, -1);
+                $stockInChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => StockMovement::where('type', 'in')
+                        ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                        ->sum('quantity'))
+                    ->toArray();
+
+                $stockOutChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => StockMovement::where('type', 'out')
+                        ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                        ->sum('quantity'))
+                    ->toArray();
+
+                $netStockChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => 
+                        StockMovement::where('type', 'in')
+                            ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                            ->sum('quantity') - 
+                        StockMovement::where('type', 'out')
+                            ->whereDate('movement_date', $now->copy()->subDays($daysAgo))
+                            ->sum('quantity'))
+                    ->toArray();
+
+                $productsChartData = collect($daysRange)
+                    ->map(fn($daysAgo) => Product::whereDate('created_at', $now->copy()->subDays($daysAgo))->count())
+                    ->toArray();
+                break;
+        }
 
         return [
             Stat::make('Total Stock In', number_format($totalStockIn))
@@ -106,7 +236,7 @@ class StockMovementsOverview extends BaseWidget
                 ->descriptionIcon($stockInChange >= 0
                     ? 'heroicon-m-arrow-trending-up'
                     : 'heroicon-m-arrow-trending-down')
-                ->chart($stockInLast7Days)
+                ->chart($stockInChartData)
                 ->color($stockInColor)
                 ->icon('heroicon-o-arrow-down-tray'),
 
@@ -115,7 +245,7 @@ class StockMovementsOverview extends BaseWidget
                 ->descriptionIcon($stockOutChange >= 0
                     ? 'heroicon-m-arrow-trending-up'
                     : 'heroicon-m-arrow-trending-down')
-                ->chart($stockOutLast7Days)
+                ->chart($stockOutChartData)
                 ->color($stockOutColor)
                 ->icon('heroicon-o-arrow-up-tray'),
 
@@ -124,7 +254,7 @@ class StockMovementsOverview extends BaseWidget
                 ->descriptionIcon($netStockMovement >= 0
                     ? 'heroicon-m-arrow-trending-up'
                     : 'heroicon-m-arrow-trending-down')
-                ->chart($netStockLast7Days)
+                ->chart($netStockChartData)
                 ->color($netStockColor)
                 ->icon('heroicon-o-scale'),
 
@@ -133,7 +263,7 @@ class StockMovementsOverview extends BaseWidget
                 ->descriptionIcon($productsChange >= 0
                     ? 'heroicon-m-arrow-trending-up'
                     : 'heroicon-m-arrow-trending-down')
-                ->chart($productsLast7Days)
+                ->chart($productsChartData)
                 ->color($productsColor)
                 ->icon('heroicon-o-cube'),
         ];

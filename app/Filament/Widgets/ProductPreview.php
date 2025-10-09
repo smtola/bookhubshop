@@ -17,7 +17,7 @@ class ProductPreview extends BaseWidget
     protected int | string | array $columnSpan = [
         'default' => 1,
         'md' => 2,
-        'lg' => 2,
+        'lg' => 1,
     ];
 
     public function table(Table $table): Table
@@ -69,7 +69,7 @@ class ProductPreview extends BaseWidget
                     ->openUrlInNewTab(),
             ])
             ->defaultSort('updated_at', 'desc')
-            ->paginated(false);
+            ->paginated(true);
     }
 }
 

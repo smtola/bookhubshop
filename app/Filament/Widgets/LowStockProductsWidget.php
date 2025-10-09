@@ -13,11 +13,7 @@ class LowStockProductsWidget extends BaseWidget
     protected static ?string $heading = 'Low Stock Products';
 
     protected int | bool $pollingInterval = 5; // no polling, real-time via Livewire
-    protected int | string | array $columnSpan = [
-        'default' => 1,
-        'md' => 2,
-        'lg' => 2,
-    ];
+    protected int | string | array $columnSpan = 'full';
     protected function getTableQuery(): \Illuminate\Database\Eloquent\Builder
     {
         $threshold = 5;

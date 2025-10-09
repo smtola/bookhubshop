@@ -15,9 +15,8 @@ class RecentStockMovements extends BaseWidget
     protected int | string | array $columnSpan = [
         'default' => 1,
         'md' => 2,
-        'lg' => 2,
-    ];
-    public function table(Table $table): Table
+        'lg' => 1,
+    ];    public function table(Table $table): Table
     {
         return $table
             ->query(
@@ -108,6 +107,6 @@ class RecentStockMovements extends BaseWidget
                     ->openUrlInNewTab(),
             ])
             ->defaultSort('movement_date', 'desc')
-            ->paginated(false);
+            ->paginated(true);
     }
 }
