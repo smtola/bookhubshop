@@ -10,13 +10,12 @@
 
     <style>
         @page{
-            size:80mm 80mm;
+            size:80mm auto;
         }
         *,body {
             font-family: 'Khmer OS', sans-serif;
             font-size: 12px;
             width: 80mm;
-            height: 80mm;
             margin: 0 auto;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
