@@ -36,7 +36,7 @@
         .item-head {
             text-align: center;
             font-weight: bold;
-            font-size: 13px;
+            font-size: 14px;
         }
 
         .field {
