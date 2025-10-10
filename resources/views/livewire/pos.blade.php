@@ -6,6 +6,7 @@
                     <div class="relative flex-1">
                         <input
                             wire:model.debounce.300ms="search"
+                            wire:keydown.enter="performSearch"
                             type="text"
                             placeholder="Search products, SKU, or barcode..."
                             class="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-gray-700 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"

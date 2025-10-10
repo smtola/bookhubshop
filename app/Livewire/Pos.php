@@ -55,6 +55,11 @@ class Pos extends Component
         $this->resetPage();
     }
 
+    public function performSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function addToCart(int $productId): void
     {
         $product = Product::find($productId);
