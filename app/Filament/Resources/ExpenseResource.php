@@ -24,29 +24,29 @@ class ExpenseResource extends Resource
     protected static ?string $navigationLabel = 'Expenses';
     protected static ?string $navigationGroup = 'Finance & Reports';
 
-           // Check if user can view the resource
-           public static function canViewAny(): bool
-           {
-               return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin();
-           }
-       
-           // Check if user can create records
-           public static function canCreate(): bool
-           {
-               return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","create"]) || self::userIsAdmin();
-           }
-       
-           // Check if user can edit records
-           public static function canEdit($record): bool
-           {
-               return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","update"]) || self::userIsAdmin();
-           }
-       
-           // Check if user can delete records
-           public static function canDelete($record): bool
-           {
-               return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin();
-           }
+   // Check if user can view the resource
+   public static function canViewAny(): bool
+   {
+       return self::userCanAny(["manage_expense"]) || self::userIsAdmin();
+   }
+
+   // Check if user can create records
+   public static function canCreate(): bool
+   {
+       return self::userCanAny(["manage_expense"]) || self::userIsAdmin();
+   }
+
+   // Check if user can edit records
+   public static function canEdit($record): bool
+   {
+       return self::userCanAny(["manage_expense"]) || self::userIsAdmin();
+   }
+
+   // Check if user can delete records
+   public static function canDelete($record): bool
+   {
+       return self::userCanAny(["manage_expense"]) || self::userIsAdmin();
+   }
 
     public static function form(\Filament\Forms\Form $form): \Filament\Forms\Form{
         return $form->schema([

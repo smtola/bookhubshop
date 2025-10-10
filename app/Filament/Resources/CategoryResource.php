@@ -20,22 +20,22 @@ class CategoryResource extends Resource
     // Permission-based access control
     public static function canViewAny(): bool
     {
-        return self::userCanAny(["manage_products","manage_sales","manage_purchases","manage_inventory","view_reports","read"]) || self::userIsAdmin();
+        return self::userCanAny(["manage_products","manage_inventory"]) || self::userIsAdmin();
     }
  
     public static function canCreate(): bool
     {
-        return self::userCanAny(["manage_products","manage_sales","manage_purchases","manage_inventory","view_reports","create"]) || self::userIsAdmin();
+        return self::userCanAny(["manage_products","manage_inventory",'create']) || self::userIsAdmin();
     }
  
     public static function canEdit($record): bool
     {
-        return self::userCanAny(["manage_products","manage_sales","manage_purchases","manage_inventory","view_reports","update"]) || self::userIsAdmin();
+        return self::userCanAny(["manage_products","manage_inventory",'update']) || self::userIsAdmin();
     }
  
     public static function canDelete($record): bool
     {
-        return self::userCanAny(["manage_products","manage_sales","manage_purchases","manage_inventory","view_reports","delete"]) || self::userIsAdmin();
+        return self::userCanAny(["manage_products","manage_inventory",'delete']) || self::userIsAdmin();
     }
 
     protected static ?string $model = Category::class;

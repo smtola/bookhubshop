@@ -23,22 +23,22 @@ class ProductResource extends Resource
     // Permission-based access control
     public static function canViewAny(): bool
     {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin();
+        return self::userCanAny(["manage_products","manage_inventory"]) || self::userIsAdmin();
     }
 
     public static function canCreate(): bool
     {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","create"]) || self::userIsAdmin();
+        return self::userCanAny(["manage_products","manage_inventory"]) || self::userIsAdmin();
     }
 
     public static function canEdit($record): bool
     {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","update"]) || self::userIsAdmin();
+        return self::userCanAny(["manage_products","manage_inventory"]) || self::userIsAdmin();
     }
 
     public static function canDelete($record): bool
     {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin();
+        return self::userCanAny(["manage_products","manage_inventory"]) || self::userIsAdmin();
     }
 
     public static function form(Form $form): Form
