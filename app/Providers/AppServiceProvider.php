@@ -74,5 +74,10 @@ class AppServiceProvider extends ServiceProvider
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
         
+        // Temporarily disable HTTPS forcing for local development
+        if (app()->environment('local')) {
+            \Illuminate\Support\Facades\URL::forceScheme('http');
+        }
+        
     }
 }
