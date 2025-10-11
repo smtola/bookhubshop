@@ -27,12 +27,12 @@
 
     <style>
         @page {
-            size: 80mm 297mm; 
+            size: 72mm 297mm; 
             margin: 0;
         }
         *,body {
             font-family: 'Khmer OS', sans-serif;
-            font-size: 10px;
+            font-size: 11px;
             width: 80mm;
             margin: 0 auto;
             -webkit-print-color-adjust: exact;
@@ -53,7 +53,7 @@
         .item-head {
             text-align: center;
             font-weight: bold;
-            font-size: 11px;
+            font-size: 12px;
         }
 
         .field {
@@ -103,7 +103,7 @@
 
         th, td {
             font-family: 'notosanskhmer';
-            font-size: 10px;
+            font-size: 11px;
         }
 
         th {
