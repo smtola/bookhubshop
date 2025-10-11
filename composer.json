@@ -16,7 +16,7 @@
         "leandrocfe/filament-apex-charts": "^3.2",
         "maennchen/zipstream-php": "2.1.0",
         "mpdf/mpdf": "*",
-        "openspout/openspout": "4.22.0",
+        "openspout/openspout": "^4.23",
         "pusher/pusher-php-server": "^7.2",
         "pxlrbt/filament-excel": "^2.4.3"
     },
