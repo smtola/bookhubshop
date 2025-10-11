@@ -18,29 +18,30 @@ class SaleItemResource extends Resource
 {
     use HasPermissions;
 
-    // Check if user can view the resource
-    public static function canViewAny(): bool
-    {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin();
-    }
-
-    // Check if user can create records
-    public static function canCreate(): bool
-    {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","create"]) || self::userIsAdmin();
-    }
-
-    // Check if user can edit records
-    public static function canEdit($record): bool
-    {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","update"]) || self::userIsAdmin();
-    }
-
-    // Check if user can delete records
-    public static function canDelete($record): bool
-    {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin();
-    }
+     // Check if user can view the resource
+     public static function canViewAny(): bool
+     {
+         return self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin();
+     }
+ 
+     // Check if user can create records
+     public static function canCreate(): bool
+     {
+         return self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin();
+     }
+ 
+     // Check if user can edit records
+     public static function canEdit($record): bool
+     {
+         return self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin();
+     }
+ 
+     // Check if user can delete records
+     public static function canDelete($record): bool
+     {
+         return self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin();
+     }
+ 
     protected static ?string $model = SaleItem::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-shopping-bag';
@@ -63,8 +64,8 @@ class SaleItemResource extends Resource
                 Tables\Columns\TextColumn::make('sale.id'),
                 Tables\Columns\TextColumn::make('product.name')->searchable(),
                 Tables\Columns\TextColumn::make('quantity'),
-                Tables\Columns\TextColumn::make('selling_price')->money('usd', true),
-                Tables\Columns\TextColumn::make('subtotal')->money('usd', true),
+                Tables\Columns\TextColumn::make('selling_price')->money('KHR', true),
+                Tables\Columns\TextColumn::make('subtotal')->money('KHR', true),
                 Tables\Columns\TextColumn::make('created_at')->date(),
             ])
             ->filters([
@@ -83,16 +84,16 @@ class SaleItemResource extends Resource
             ])
             ->actions([
                 Tables\Actions\ViewAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin()),
                 Tables\Actions\EditAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","update"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin()),
                 Tables\Actions\DeleteAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin()),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make()
-                        ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin()),
+                        ->visible(fn (): bool => self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin()),
                 ]),
             ]);
     }

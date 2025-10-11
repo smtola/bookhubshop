@@ -169,7 +169,7 @@ class RevenueOverviewChart extends ApexChartWidget
             ],
             'tooltip' => [
                 'y' => [
-                    'formatter' => 'function (val) { return "$" + val }',
+                    'formatter' => 'function (val) { return "KHR " + val }',
                 ],
             ],
         ];

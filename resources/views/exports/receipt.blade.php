@@ -24,8 +24,8 @@
                     <tr class="border-t hover:bg-gray-50">
                         <td class="py-2 px-3">{{ $item->product->name }}</td>
                         <td class="py-2 px-3 text-center">{{ $item->quantity }}</td>
-                        <td class="py-2 px-3 text-right">${{ number_format($item->price, 2) }}</td>
-                        <td class="py-2 px-3 text-right">${{ number_format($item->price * $item->quantity, 2) }}</td>
+                        <td class="py-2 px-3 text-right">{{ number_format($item->price, 2) }} KHR</td>
+                        <td class="py-2 px-3 text-right">{{ number_format($item->price * $item->quantity, 2) }} KHR</td>
                     </tr>
                 @endforeach
             </tbody>
@@ -36,19 +36,19 @@
     <div class="mt-4 space-y-1 text-sm">
         <div class="flex justify-between">
             <span>Subtotal:</span>
-            <span>${{ number_format($sale->subtotal, 2) }}</span>
+            <span>{{ number_format($sale->subtotal, 2) }} KHR</span>
         </div>
         <div class="flex justify-between">
             <span>Discount:</span>
-            <span class="text-red-600">-${{ number_format($sale->discount, 2) }}</span>
+            <span class="text-red-600">-{{ number_format($sale->discount, 2) }}%</span>
         </div>
         <div class="flex justify-between">
             <span>Tax:</span>
-            <span>${{ number_format($sale->tax, 2) }}</span>
+            <span>{{ number_format($sale->tax, 2) }} KHR</span>
         </div>
         <div class="flex justify-between font-bold text-lg border-t pt-2 mt-2">
             <span>Total:</span>
-            <span class="text-green-600">${{ number_format($sale->total_amount, 2) }}</span>
+            <span class="text-green-600">{{ number_format($sale->total_amount, 2) }} KHR</span>
         </div>
     </div>
 

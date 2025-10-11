@@ -20,22 +20,22 @@ class RoleResource extends Resource
     // Permission-based access control
     public static function canViewAny(): bool
     {
-        return self::userCanAny(['*']) || self::userIsAdmin();
+        return  self::userIsAdmin();
     }
  
     public static function canCreate(): bool
     {
-        return self::userCanAny(['*']) || self::userIsAdmin();
+        return  self::userIsAdmin();
     }
  
     public static function canEdit($record): bool
     {
-        return self::userCanAny(['*']) || self::userIsAdmin();
+        return  self::userIsAdmin();
     }
  
     public static function canDelete($record): bool
     {
-        return self::userCanAny(['*']) || self::userIsAdmin();
+        return  self::userIsAdmin();
     }
     protected static ?string $model = Role::class;
     protected static ?string $navigationIcon = 'heroicon-o-shield-check';
@@ -55,34 +55,20 @@ class RoleResource extends Resource
             Forms\Components\CheckboxList::make('permissions')
                 ->label('Permissions')
                 ->options([
-                    'read' => 'Read',
-                    'create' => 'Add/Create',
-                    'update' => 'Edit/Update',
-                    'delete' => 'Delete',
-                    'manage_users' => 'Manage Users',
-                    'manage_roles' => 'Manage Roles',
+                    '*' => 'Admin',
+                    'view_reports' => 'Manager',
+                    'manage_sale' => 'Manage Sale',
                     'manage_products' => 'Manage Products',
-                    'manage_sales' => 'Manage Sales',
-                    'manage_purchases' => 'Manage Purchases',
                     'manage_inventory' => 'Manage Inventory',
-                    'view_reports' => 'View Reports',
-                    'manage_settings' => 'Manage Settings',
                 ])
                 ->columns(2)
                 ->gridDirection('row')
                 ->descriptions([
-                    'read' => 'View records and data',
-                    'create' => 'Add new records',
-                    'update' => 'Edit existing records',
-                    'delete' => 'Remove records',
-                    'manage_users' => 'Full user management access',
-                    'manage_roles' => 'Role and permission management',
+                    '*' => 'Full user management access',
+                    'view_reports' => 'Manager Access',
+                    'manage_sale' => 'Sales and orders management',
                     'manage_products' => 'Product catalog management',
-                    'manage_sales' => 'Sales and orders management',
-                    'manage_purchases' => 'Purchase and supplier management',
-                    'manage_inventory' => 'Stock',
-                    'view_reports' => 'Access to reports and analytics',
-                    'manage_settings' => 'System configuration access',
+                    'manage_inventory' => 'Manage Inventory',
                 ])
                 ->columnSpanFull(),
         ]);
@@ -117,18 +103,10 @@ class RoleResource extends Resource
                 
                         $permissionLabels = [
                             '*' => 'All Permissions',
-                            'read' => 'Read',
-                            'create' => 'Add',
-                            'update' => 'Edit',
-                            'delete' => 'Delete',
-                            'manage_users' => 'Users',
-                            'manage_roles' => 'Roles',
-                            'manage_products' => 'Products',
-                            'manage_sales' => 'Sales',
-                            'manage_purchases' => 'Purchases',
-                            'manage_inventory' => 'Inventory',
-                            'view_reports' => 'Reports',
-                            'manage_settings' => 'Settings',
+                            'view_reports' => 'Manager Access',
+                            'manage_sale' => 'Sales and orders management',
+                            'manage_products' => 'Product catalog management',
+                            'manage_inventory' => 'Manage Inventory',
                         ];
                 
                         return collect($state)

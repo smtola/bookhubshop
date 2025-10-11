@@ -28,13 +28,13 @@
 
         <style>
             @page {
-                size: 72mm 297mm; 
+                size: 80mm 297mm; 
                 margin: 0;
             }
             *,body {
                 font-family: 'Khmer OS', sans-serif;
-                font-size: 11px;
-                width: 72mm;
+                font-size: 16px;
+                width: 80mm;
                 margin: 0 auto;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
@@ -54,7 +54,7 @@
             .item-head {
                 text-align: center;
                 font-weight: bold;
-                font-size: 12px;
+                font-size: 16px;
             }
     
             .field {
@@ -88,7 +88,7 @@
     
             .footer {
                 font-weight: bold;
-                font-size: 10px;
+                font-size: 16px;
                 margin-top: 4px;
                 border-top: 1px dashed #ccc;
             }
@@ -104,7 +104,7 @@
     
             th, td {
                 font-family: 'notosanskhmer';
-                font-size: 11px;
+                font-size: 13px;
             }
     
             th {
@@ -217,7 +217,7 @@
                             <tr>
                                 <td style="padding: 2px 3px;"> {{ $item->product->name ?? 'N/A' }}</td>
                                 <td style="text-align: center; padding: 2px 3px;">{{ $item->quantity }}</td>
-                                <td style="text-align: right; padding: 2px 3px;">${{ number_format($item->subtotal, 2) }}</td>
+                                <td style="text-align: right; padding: 2px 3px;">{{ number_format($item->subtotal, 2) }} KHR</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -228,7 +228,7 @@
             </div>
 
             <div class="total">
-                តម្លៃសរុប: ${{ number_format($sale->total_amount, 2) }}
+                តម្លៃសរុប: {{ number_format($sale->total_amount, 2) }} KHR
             </div>
         </div>
 

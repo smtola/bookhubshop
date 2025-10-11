@@ -139,10 +139,10 @@
                     <td>{{ $sale->id }}</td>
                     <td>{{ $sale->customer->name ?? 'N/A' }}</td>
                     <td>{{ $sale->reference ?? 'N/A' }}</td>
-                    <td class="text-right">${{ number_format($sale->subtotal ?? 0, 2) }}</td>
-                    <td class="text-right">${{ number_format($sale->discount ?? 0, 2) }}</td>
-                    <td class="text-right">${{ number_format($sale->tax ?? 0, 2) }}</td>
-                    <td class="text-right">${{ number_format($sale->total_amount, 2) }}</td>
+                    <td class="text-right">{{ number_format($sale->subtotal ?? 0, 2) }} KHR</td>
+                    <td class="text-right">{{ number_format($sale->discount ?? 0, 2) }}%</td>
+                    <td class="text-right">{{ number_format($sale->tax ?? 0, 2) }} KHR</td>
+                    <td class="text-right">{{ number_format($sale->total_amount, 2) }} KHR</td>
                     <td class="text-center">
                         <span class="status-{{ $sale->status }}">
                             {{ ucfirst($sale->status) }}

@@ -18,25 +18,30 @@ class CategoryResource extends Resource
 {
     use HasPermissions;
     // Permission-based access control
-    public static function canViewAny(): bool
-    {
-        return self::userCanAny(["manage_products","manage_inventory"]) || self::userIsAdmin();
-    }
- 
-    public static function canCreate(): bool
-    {
-        return self::userCanAny(["manage_products","manage_inventory",'create']) || self::userIsAdmin();
-    }
- 
-    public static function canEdit($record): bool
-    {
-        return self::userCanAny(["manage_products","manage_inventory",'update']) || self::userIsAdmin();
-    }
- 
-    public static function canDelete($record): bool
-    {
-        return self::userCanAny(["manage_products","manage_inventory",'delete']) || self::userIsAdmin();
-    }
+      // Check if user can view the resource
+      public static function canViewAny(): bool
+      {
+          return self::userCanAny(["view_reports"]) || self::userIsAdmin();
+      }
+  
+      // Check if user can create records
+      public static function canCreate(): bool
+      {
+          return self::userCanAny(["view_reports"]) || self::userIsAdmin();
+      }
+  
+      // Check if user can edit records
+      public static function canEdit($record): bool
+      {
+          return self::userCanAny(["view_reports"]) || self::userIsAdmin();
+      }
+  
+      // Check if user can delete records
+      public static function canDelete($record): bool
+      {
+          return self::userCanAny(["view_reports"]) || self::userIsAdmin();
+      }
+  
 
     protected static ?string $model = Category::class;
 
@@ -74,11 +79,11 @@ class CategoryResource extends Resource
             ->defaultSort('name', 'desc')
             ->actions([
                 Tables\Actions\ViewAction::make()
-                    ->visible(fn(): bool => self::userCanAny(["manage_products","manage_sales","manage_purchases","manage_inventory","view_reports","read"]) || self::userIsAdmin()),
+                    ->visible(fn(): bool => self::userCanAny(["view_reports"]) || self::userIsAdmin()),
                 Tables\Actions\EditAction::make()
-                    ->visible(fn(): bool => self::userCanAny(["manage_products","manage_sales","manage_purchases","manage_inventory","view_reports","update"]) || self::userIsAdmin()),
+                    ->visible(fn(): bool => self::userCanAny(["view_reports"]) || self::userIsAdmin()),
                 Tables\Actions\DeleteAction::make()
-                    ->visible(fn(): bool => self::userCanAny(["manage_products","manage_sales","manage_purchases","manage_inventory","view_reports","delete"]) || self::userIsAdmin())
+                    ->visible(fn(): bool => self::userCanAny(["view_reports"]) || self::userIsAdmin())
                     ->requiresConfirmation(),
             ])
             ->bulkActions([

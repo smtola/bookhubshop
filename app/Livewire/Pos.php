@@ -23,10 +23,10 @@ class Pos extends Component
     public string $search = '';
     public ?int $categoryId = null;
     public array $cart = [];
-    public string $status = 'មិនទាន់បង់ប្រាក់';
+    public string $payment_method = '';
     public ?string $customerName = null;
     public ?string $customerPhone = null;
-    public ?string $senderPhone = null;
+    public ?string $senderPhone = '096 914 2525';
     public ?string $logistic = null;
     public ?string $location = null;
     public float $discount = 0.0;
@@ -164,15 +164,16 @@ class Pos extends Component
 
         DB::transaction(function () use (&$printUrl, $formattedDate) {
             $subtotal = $this->getSubtotalProperty();
-            $discount = (float) $this->discount;
-            if ($discount < 0) {
-                $discount = 0.0;
+            $discountPercentage = (float) $this->discount;
+            if ($discountPercentage < 0) {
+                $discountPercentage = 0.0;
             }
-            if ($discount > $subtotal) {
-                $discount = $subtotal;
+            if ($discountPercentage > 100) {
+                $discountPercentage = 100.0;
             }
+            $discountAmount = ($subtotal * $discountPercentage) / 100;
             $tax = 0;
-            $total = $subtotal - $discount;
+            $total = $subtotal - $discountAmount;
 
             $customerId = null;
             if ($this->customerName || $this->customerPhone) {
@@ -195,11 +196,11 @@ class Pos extends Component
                 'user_id' => Auth::id(),
                 'reference' => 'BH' . now()->format('Ymd-His'),
                 'subtotal' => $subtotal,
-                'discount' => $discount,
+                'discount' => $discountPercentage,
                 'tax' => $tax,
                 'total_amount' => $total,
-                'payment_method' => 'CASH',
-                'status' => $this->status,
+                'payment_method' => $this->payment_method,
+                'status' => 'UNPRINT',
                 'sale_date' => $formattedDate,
                 'customer_info' => json_encode([
                     'customer_name' => (string) $this->customerName,
@@ -260,13 +261,13 @@ class Pos extends Component
                     
                     foreach ($sale->items()->with('product')->get() as $it) {
                         $pname = $it->product->name ?? 'N/A';
-                        $lines[] = e($pname) . ' ×' . $it->quantity . ' = $' . number_format((float) $it->subtotal, 2);
+                        $lines[] = e($pname) . ' ×' . $it->quantity . ' = ' . number_format((float) $it->subtotal, 2) . ' KHR';
                     }
                 
                     $lines[] = '';
                     $lines[] = '💳 <b>ព័ត៌មានការទូទាត់</b>';
-                    $lines[] = '💰 តម្លៃសរុប: $' . number_format((float) $total, 2);
-                    $lines[] = '📊 ស្ថានភាព: ' . e($this->status);
+                    $lines[] = '💰 តម្លៃសរុប: ' . number_format((float) $total, 2) . ' KHR';
+                    $lines[] = '📊 ស្ថានភាព: ' . e($this->payment_method);
                     $lines[] = '⏱️ ថ្ងៃលក់:'. e($formattedDate);
                     $text = implode("\n", $lines);
                 
@@ -289,7 +290,7 @@ class Pos extends Component
 
             // Build print sticker URL
             $productsList = collect($this->cart)
-                ->map(fn ($i) => ($i['name'] ?? 'Product') . ' x' . (int) $i['quantity'] . ' - $' . number_format(((float) $i['price']) * (int) $i['quantity'], 2))
+                ->map(fn ($i) => ($i['name'] ?? 'Product') . ' x' . (int) $i['quantity'] . ' - ' . number_format(((float) $i['price']) * (int) $i['quantity'], 2) . ' KHR')
                 ->implode(', ');
 
             $printUrl = route('print.sticker', [
@@ -300,7 +301,7 @@ class Pos extends Component
                 'logistic' => $this->logistic,
                 'location' => $this->location,
                 'products' => $productsList,
-                'total_amount' => '$ ' . number_format((float) $total, 2),
+                'total_amount' => number_format((float) $total, 2) . ' KHR',
             ]);
 
             $this->clearCart();
@@ -310,7 +311,7 @@ class Pos extends Component
             $this->senderPhone = null;
             $this->logistic = null;
             $this->location = null;
-            $this->status = 'pending';
+            $this->payment_method = '';
             $this->resetValidation();
             $this->dispatch('pos-checked-out');
             // Browser events are not available; rely on Livewire dispatch only

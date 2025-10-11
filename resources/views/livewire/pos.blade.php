@@ -37,7 +37,7 @@
                             <div class="mt-3">
                                 <div class="flex flex-col items-start justify-between gap-2">
                                     <h3 class="font-semibold text-gray-800 truncate" title="{{ $product->name }}">{{ $product->name }}</h3>
-                                    <span class="text-indigo-600 font-bold">$ {{ number_format($product->unit_price, 2) }}</span>
+                                    <span class="text-indigo-600 font-bold">KHR {{ number_format($product->unit_price, 2) }}</span>
                                 </div>
                                 <div class="mt-1 text-xs {{ (int)($product->quantity_available ?? 0) > 0 ? 'text-emerald-600' : 'text-rose-600' }}">
                                     {{ (int)($product->quantity_available ?? 0) }} in stock
@@ -86,7 +86,7 @@
                                         <div class="flex items-start justify-between">
                                             <div>
                                                 <div class="text-sm font-medium text-gray-800">{{ $item['name'] }}</div>
-                                                <div class="text-xs text-gray-500">$ {{ number_format($item['price'], 2) }}</div>
+                                                <div class="text-xs text-gray-500">KHR {{ number_format($item['price'], 2) }}</div>
                                             </div>
                                             <button wire:click="remove('{{ $key }}')" class="text-gray-400 hover:text-rose-600">&times;</button>
                                         </div>
@@ -94,7 +94,7 @@
                                             <button wire:click="decrease('{{ $key }}')" class="h-8 w-8 rounded border bg-white hover:bg-gray-50">-</button>
                                             <div class="min-w-10 text-center">{{ $item['quantity'] }}</div>
                                             <button wire:click="increase('{{ $key }}')" class="h-8 w-8 rounded border bg-white hover:bg-gray-50">+</button>
-                                            <div class="ml-auto text-sm font-semibold">$ {{ number_format($item['price'] * $item['quantity'], 2) }}</div>
+                                            <div class="ml-auto text-sm font-semibold">KHR {{ number_format($item['price'] * $item['quantity'], 2) }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -105,25 +105,27 @@
                         <div class="border-t p-4 space-y-2">
                             <div class="flex items-center justify-between text-sm">
                                 <span>Subtotal</span>
-                                <span class="font-semibold">$ {{ number_format($this->subtotal, 2) }}</span>
+                                <span class="font-semibold">KHR{{ number_format($this->subtotal, 2) }}</span>
                             </div>
                             <div class="flex items-center justify-between text-sm">
                                 <span>Discount</span>
                                 <div class="flex items-center gap-2">
-                                    <span class="text-gray-500">$</span>
-                                    <input type="number" step="0.01" min="0" wire:model.live="discount" class="w-28 rounded-lg border-gray-200 text-right" />
+                                    <span class="text-gray-500">%</span>
+                                    <input type="number" step="0.01" min="0" max="100" wire:model.live="discount" class="w-28 rounded-lg border-gray-200 text-right" />
+                                    <span class="text-xs text-gray-500">KHR({{ number_format(($this->subtotal * (float)($discount ?? 0)) / 100, 2) }})</span>
                                 </div>
                             </div>
                             <div class="flex items-center justify-between text-base">
                                 <span>Total</span>
-                                <span class="font-bold">$ {{ number_format(max($this->subtotal - (float)($discount ?? 0), 0), 2) }}</span>
+                                <span class="font-bold">KHR{{ number_format(max($this->subtotal - (($this->subtotal * (float)($discount ?? 0)) / 100), 0), 2) }}</span>
                             </div>
 
                             <div class="pt-2">
-                                <label class="block text-xs text-gray-500 mb-1">ស្ថានភាព</label>
-                                <select wire:model="status" class="w-full rounded-lg border-gray-200">
-                                    <option value="បង់ប្រាក់រួច">បង់ប្រាក់រួច</option>
-                                    <option value="មិនទាន់បង់ប្រាក់">មិនទាន់បង់ប្រាក់</option>
+                                <label class="block text-xs text-gray-500 mb-1">ម្យោបាយទូទាត់ប្រាក់</label>
+                                <select wire:model="payment_method" class="w-full rounded-lg border-gray-200">
+                                    <option selected>Select Payment</option>
+                                    <option value="ទូទាត់ប្រាក់រួច">ទូទាត់ប្រាក់រួច</option>
+                                    <option value="ទូទាត់ប្រាក់ជាមួយអ្នកដឹក (COD)">ទូទាត់ប្រាក់ជាមួយអ្នកដឹក (COD)</option>
                                 </select>
                             </div>
 
@@ -147,14 +149,19 @@
                                 </div>
                                 <div class="w-full">
                                     <label for="senderPhone">លេខអ្នកផ្ញើ</label>
-                                    <input type="text" wire:model.defer="senderPhone" placeholder="Sender Phone" class="w-full rounded-lg border-gray-200" />
+                                    <input type="text" readonly wire:model.defer="senderPhone" placeholder="Sender Phone" class="w-full rounded-lg border-gray-200" />
                                     @error('senderPhone')
                                         <div class="text-xs text-rose-600 mt-1">{{ $message }}</div>
                                     @enderror
                                 </div>
                                 <div class="w-full">
                                     <label for="senderPhone">ក្រុមហ៊ុនដឹកជញ្ជូន</label>
-                                    <input type="text" wire:model.defer="logistic" placeholder="Logistic" class="w-full rounded-lg border-gray-200" />
+                                    <select wire:model="logistic" class="w-full rounded-lg border-gray-200">
+                                        <option selected>Select Logistic</option>
+                                        <option value="VET">VET</option>
+                                        <option value="J&T">J&T</option>
+                                        <option value="Delivery">Delivery</option>
+                                    </select>
                                     @error('logistic')
                                         <div class="text-xs text-rose-600 mt-1">{{ $message }}</div>
                                     @enderror

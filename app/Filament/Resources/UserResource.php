@@ -20,22 +20,22 @@ class UserResource extends Resource
    // Permission-based access control
    public static function canViewAny(): bool
    {
-       return self::userCanAny(['*']) || self::userIsAdmin();
+       return self::userIsAdmin();
    }
 
    public static function canCreate(): bool
    {
-       return self::userCanAny(['*']) || self::userIsAdmin();
+       return self::userIsAdmin();
    }
 
    public static function canEdit($record): bool
    {
-       return self::userCanAny(['*']) || self::userIsAdmin();
+       return self::userIsAdmin();
    }
 
    public static function canDelete($record): bool
    {
-       return self::userCanAny(['*']) || self::userIsAdmin();
+       return self::userIsAdmin();
    }
 
     protected static ?string $model = User::class;
@@ -91,11 +91,11 @@ class UserResource extends Resource
             ->defaultSort('id', 'desc')
             ->actions([
                 Tables\Actions\ViewAction::make()
-                    ->visible(fn(): bool => self::userCanAny(['*']) || self::userIsAdmin()),
+                    ->visible(fn(): bool =>  self::userIsAdmin()),
                 Tables\Actions\EditAction::make()
-                    ->visible(fn(): bool => self::userCanAny(['*']) || self::userIsAdmin()),
+                    ->visible(fn(): bool => self::userIsAdmin()),
                 Tables\Actions\DeleteAction::make()
-                    ->visible(fn(): bool => self::userCanAny(['*']) || self::userIsAdmin())
+                    ->visible(fn(): bool => self::userIsAdmin())
                     ->requiresConfirmation(),
             ])
             ->bulkActions([

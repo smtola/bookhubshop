@@ -29,25 +29,25 @@ class SaleResource extends Resource
     // Check if user can view the resource
     public static function canViewAny(): bool
     {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin();
+        return self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin();
     }
 
     // Check if user can create records
     public static function canCreate(): bool
     {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","create"]) || self::userIsAdmin();
+        return self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin();
     }
 
     // Check if user can edit records
     public static function canEdit($record): bool
     {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","update"]) || self::userIsAdmin();
+        return self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin();
     }
 
     // Check if user can delete records
     public static function canDelete($record): bool
     {
-        return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin();
+        return self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin();
     }
 
     protected static ?string $model = Sale::class;
@@ -70,8 +70,11 @@ class SaleResource extends Resource
             Forms\Components\TextInput::make('discount')->numeric()->default(0),
             Forms\Components\TextInput::make('tax')->numeric()->default(0),
             Forms\Components\TextInput::make('total_amount')->numeric()->required(),
+            Forms\Components\Select::make('payment_method')
+                ->options(['ទូទាត់ប្រាក់ជាមួយអ្នកដឹក (COD)' => 'ទូទាត់ប្រាក់ជាមួយអ្នកដឹក (COD)', 'ទូទាត់ប្រាក់រួច' => 'ទូទាត់ប្រាក់រួច'])
+                ->required(),
             Forms\Components\Select::make('status')
-                ->options(['មិនទាន់បង់ប្រាក់' => 'មិនទាន់បង់ប្រាក់', 'បង់ប្រាក់រួច' => 'បង់ប្រាក់រួច', 'បរាជ័យ' => 'បរាជ័យ'])
+                ->options(['UNPRINT' => 'UNPRINT', 'PRINT' => 'PRINT'])
                 ->required(),
             Forms\Components\DatePicker::make('sale_date')->required(),
             Forms\Components\Textarea::make('customer_info'),
@@ -87,17 +90,24 @@ class SaleResource extends Resource
                 Tables\Columns\TextColumn::make('reference')
                     ->searchable()
                     ->label('Reference/Transection'),
-                Tables\Columns\TextColumn::make('subtotal')->money('usd', true),
-                Tables\Columns\TextColumn::make('discount')->money('usd', true),
-                Tables\Columns\TextColumn::make('tax')->money('usd', true),
-                Tables\Columns\TextColumn::make('total_amount')->money('usd', true),
+                Tables\Columns\TextColumn::make('subtotal')->money('KHR', true),
+                Tables\Columns\TextColumn::make('discount')->formatStateUsing(fn ($state) => $state . '%'),
+                Tables\Columns\TextColumn::make('tax')->money('KHR', true),
+                Tables\Columns\TextColumn::make('total_amount')->money('KHR', true),
+                Tables\Columns\TextColumn::make('payment_method')
+                    ->searchable()
+                    ->badge()
+                    ->color(fn (?string $state): string => match ($state) {
+                        'ទូទាត់ប្រាក់ជាមួយអ្នកដឹក (COD)' => 'info',
+                        'ទូទាត់ប្រាក់រួច' => 'success',
+                        default => 'primary',
+                    }),
                 Tables\Columns\TextColumn::make('status')
                     ->searchable()
                     ->badge()
                     ->color(fn (?string $state): string => match ($state) {
-                        'មិនទាន់បង់ប្រាក់' => 'info',
-                        'បង់ប្រាក់រួច' => 'success',
-                        'បរាជ័យ' => 'danger',
+                        'UNPRINT' => 'primary',
+                        'PRINT' => 'success',
                         default => 'primary',
                     }),
                 Tables\Columns\TextColumn::make('sale_date')->date(),
@@ -106,6 +116,12 @@ class SaleResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('customer')
                     ->relationship('customer', 'name'),
+                Tables\Filters\SelectFilter::make('status')
+                    ->label('Print Status')
+                    ->options([
+                        'PRINT' => 'PRINT',
+                        'UNPRINT' => 'UNPRINT',
+                    ]),
                 Tables\Filters\Filter::make('sale_date')
                     ->form([
                         Forms\Components\DatePicker::make('sale_date'),
@@ -119,16 +135,16 @@ class SaleResource extends Resource
             ])
             ->actions([
                 Tables\Actions\ViewAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin()),
                 Tables\Actions\EditAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","update"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin()),
                 Tables\Actions\DeleteAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin()),
                 Tables\Actions\Action::make('print_sticker')
                     ->label('Print Sticker')
                     ->icon('heroicon-o-printer')
                     ->color('info')
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin())
+                    ->visible(fn (): bool => self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin())
                     ->form([
                         Forms\Components\TextInput::make('customer_name')
                             ->label('Customer Name')
@@ -175,13 +191,13 @@ class SaleResource extends Resource
                             ->readOnly()
                             ->required()
                             ->default(fn ($record) => $record->items->map(function($item) {
-                                return $item->product->name . ' x' . $item->quantity . ' - $' . number_format($item->subtotal, 2);
+                                return $item->product->name . ' x' . $item->quantity . ' - ' . number_format($item->subtotal, 2) . ' KHR';
                             })->join("\n")),
                         Forms\Components\TextInput::make('total_amount')
                             ->label('Total Amount')
                             ->readOnly()
                             ->required()
-                            ->default(fn ($record) => '$' . number_format($record->total_amount, 2)),
+                            ->default(fn ($record) => number_format($record->total_amount, 2) . ' KHR'),
                     ])
                     ->action(function (array $data, $record) {
                         return redirect()->route('print.sticker', [
@@ -200,7 +216,7 @@ class SaleResource extends Resource
                     ->label('Send to Telegram')
                     ->icon('heroicon-o-paper-airplane')
                     ->color('success')
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin())
+                    ->visible(fn (): bool => self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin())
                     ->form([
                         Forms\Components\CheckboxList::make('fields')
                             ->label('Select fields to include')
@@ -259,20 +275,20 @@ class SaleResource extends Resource
                             ->readOnly()
                             ->rows(4)
                             ->default(fn ($record) => $record->items->map(function($item) {
-                                return $item->product->name . ' x' . $item->quantity . ' - $' . number_format($item->subtotal, 2);
+                                return $item->product->name . ' x' . $item->quantity . ' - ' . number_format($item->subtotal, 2) . ' KHR';
                             })->join("\n")),
                         Forms\Components\TextInput::make('subtotal')
                             ->readOnly()
                             ->label('Subtotal')
-                            ->default(fn ($record) => '$' . number_format((float) $record->subtotal, 2)),
+                            ->default(fn ($record) => number_format((float) $record->subtotal, 2) . ' KHR'),
                         Forms\Components\TextInput::make('discount')
                             ->readOnly()
                             ->label('Discount')
-                            ->default(fn ($record) => '$' . number_format((float) $record->discount, 2)),
+                            ->default(fn ($record) => number_format((float) $record->discount, 2) . '%'),
                         Forms\Components\TextInput::make('total_amount')
                             ->readOnly()
                             ->label('Total Amount')
-                            ->default(fn ($record) => '$' . number_format((float) $record->total_amount, 2)),
+                            ->default(fn ($record) => number_format((float) $record->total_amount, 2) . ' KHR'),
                         Forms\Components\TextInput::make('status')
                             ->readOnly()
                             ->label('Status') 
@@ -331,7 +347,7 @@ class SaleResource extends Resource
                         if ($fields->contains('total_amount')) {
                             $lines[] = '';
                             $lines[] = '💳 <b>ព័ត៌មានការទូទាត់</b>';
-                            $lines[] = '💰 តម្លៃសរុប: $ ' . e((string) ($data['total_amount'] ?? ''));
+                            $lines[] = '💰 តម្លៃសរុប: ' . e((string) ($data['total_amount'] ?? '')) . ' KHR';
                         }
                         if ($fields->contains('status')) {
                             $lines[] = '📊 ស្ថានភាព: ' . e((string) ($data['status'] ?? ''));
@@ -367,8 +383,7 @@ class SaleResource extends Resource
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make()
                         ->visible(fn (): bool => self::userCanAny([
-                            "manage_users","manage_products","manage_purchases","view_reports",
-                            "manage_settings","manage_inventory","manage_sales","manage_roles","delete"
+                            "view_reports","manage_sale",
                         ]) || self::userIsAdmin()),
             
                     ExportBulkAction::make()
@@ -390,16 +405,14 @@ class SaleResource extends Resource
                                 ])
                         ])
                         ->visible(fn (): bool => self::userCanAny([
-                            "manage_users","manage_products","manage_purchases","view_reports",
-                            "manage_settings","manage_inventory","manage_sales","manage_roles","read"
+                            "view_reports","manage_sale",
                         ]) || self::userIsAdmin()),
             
                     Tables\Actions\BulkAction::make('export_pdf')
                         ->label('Export Selected to PDF')
                         ->icon('heroicon-o-document-arrow-down')
                         ->visible(fn (): bool => self::userCanAny([
-                            "manage_users","manage_products","manage_purchases","view_reports",
-                            "manage_settings","manage_inventory","manage_sales","manage_roles","read"
+                            "view_reports","manage_sale",
                         ]) || self::userIsAdmin())
                         ->action(function (Collection $records) {
                             $ids = $records->pluck('id');
@@ -427,9 +440,7 @@ class SaleResource extends Resource
                         ->label('Print Stickers')
                         ->icon('heroicon-o-printer')
                         ->visible(fn (): bool => self::userCanAny([
-                            "manage_users","manage_products","manage_purchases",
-                            "view_reports","manage_settings","manage_inventory",
-                            "manage_sales","manage_roles","read"
+                                            "view_reports","manage_sale",
                         ]) || self::userIsAdmin())
                         ->requiresConfirmation()
                         ->action(function (Collection $records) {
@@ -445,9 +456,7 @@ class SaleResource extends Resource
                         ->icon('heroicon-o-paper-airplane')
                         ->color('success')
                         ->visible(fn (): bool => self::userCanAny([
-                            "manage_users","manage_products","manage_purchases",
-                            "view_reports","manage_settings","manage_inventory",
-                            "manage_sales","manage_roles","read"
+                            "view_reports","manage_sale",
                         ]) || self::userIsAdmin())
                         ->form([
                             Forms\Components\CheckboxList::make('fields')
@@ -519,13 +528,13 @@ class SaleResource extends Resource
                                     $lines[] = '';
                                     $lines[] = '📦 <b>សៀវភៅ</b>';
                                     foreach ($record->items as $item) {
-                                        $lines[] = e($item->product->name . ' ×' . $item->quantity . ' - $' . number_format($item->subtotal, 2));
+                                        $lines[] = e($item->product->name . ' ×' . $item->quantity . ' - ' . number_format($item->subtotal, 2) . ' KHR');
                                     }
                                 }
                                 if ($fields->contains('total_amount')) {
                                     $lines[] = '';
                                     $lines[] = '💳 <b>ព័ត៌មានការទូទាត់</b>';
-                                    $lines[] = '💰 តម្លៃសរុប: $' . number_format($record->total_amount, 2);
+                                    $lines[] = '💰 តម្លៃសរុប: KHR ' . number_format($record->total_amount, 2);
                                 }
                                 if ($fields->contains('status')) {
                                     $lines[] = '📊 ស្ថានភាព: ' . e((string) $record->status);
@@ -589,15 +598,14 @@ class SaleResource extends Resource
                                 \pxlrbt\FilamentExcel\Columns\Column::make('created_at')->heading('Created At'),
                             ])
                     ])
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["view_reports","manage_sale"]) || self::userIsAdmin()),
                     
                     Tables\Actions\Action::make('export_pdf')
                         ->label('Export PDF')
                         ->icon('heroicon-o-document-arrow-down')
                         ->color('danger')
                         ->visible(fn (): bool => self::userCanAny([
-                            "manage_users","manage_products","manage_purchases","view_reports",
-                            "manage_settings","manage_inventory","manage_sales","manage_roles","read"
+                                        "view_reports","manage_sale"
                         ]) || self::userIsAdmin())
                         ->action(function () {
                             $sales = \App\Models\Sale::with(['customer', 'user', 'items.product'])->get();

@@ -20,26 +20,30 @@ class ProductResource extends Resource
     protected static ?string $navigationLabel = 'Products';
     protected static ?string $navigationGroup = 'Inventory';
 
-    // Permission-based access control
-    public static function canViewAny(): bool
-    {
-        return self::userCanAny(["manage_products","manage_inventory"]) || self::userIsAdmin();
-    }
-
-    public static function canCreate(): bool
-    {
-        return self::userCanAny(["manage_products","manage_inventory"]) || self::userIsAdmin();
-    }
-
-    public static function canEdit($record): bool
-    {
-        return self::userCanAny(["manage_products","manage_inventory"]) || self::userIsAdmin();
-    }
-
-    public static function canDelete($record): bool
-    {
-        return self::userCanAny(["manage_products","manage_inventory"]) || self::userIsAdmin();
-    }
+      // Check if user can view the resource
+      public static function canViewAny(): bool
+      {
+          return self::userCanAny(["view_reports"]) || self::userIsAdmin();
+      }
+  
+      // Check if user can create records
+      public static function canCreate(): bool
+      {
+          return self::userCanAny(["view_reports"]) || self::userIsAdmin();
+      }
+  
+      // Check if user can edit records
+      public static function canEdit($record): bool
+      {
+          return self::userCanAny(["view_reports"]) || self::userIsAdmin();
+      }
+  
+      // Check if user can delete records
+      public static function canDelete($record): bool
+      {
+          return self::userCanAny(["view_reports"]) || self::userIsAdmin();
+      }
+  
 
     public static function form(Form $form): Form
     {
@@ -89,7 +93,7 @@ class ProductResource extends Resource
                 Tables\Columns\TextColumn::make('supplier.name')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('unit_price')
-                    ->money('USD')
+                    ->money('KHR')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('quantity_available')
                     ->label('Stock')
@@ -122,16 +126,16 @@ class ProductResource extends Resource
             ])
             ->actions([
                 Tables\Actions\ViewAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["view_reports"]) || self::userIsAdmin()),
                 Tables\Actions\EditAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","update"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["view_reports"]) || self::userIsAdmin()),
                 Tables\Actions\DeleteAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["view_reports"]) || self::userIsAdmin()),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make()
-                        ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin()),
+                        ->visible(fn (): bool => self::userCanAny(["view_reports"]) || self::userIsAdmin()),
                 ]),
             ]);
     }

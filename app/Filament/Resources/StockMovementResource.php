@@ -18,26 +18,26 @@ class StockMovementResource extends Resource
 {
     use HasPermissions;
 
-     // Permission-based access control
-     public static function canViewAny(): bool
-     {
-         return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin();
-     }
- 
-     public static function canCreate(): bool
-     {
-         return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","create"]) || self::userIsAdmin();
-     }
- 
-     public static function canEdit($record): bool
-     {
-         return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","update"]) || self::userIsAdmin();
-     }
- 
-     public static function canDelete($record): bool
-     {
-         return self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin();
-     }
+      // Permission-based access control
+    public static function canViewAny(): bool
+    {
+        return self::userCanAny(["manage_products","manage_inventory","manage_sale"]) || self::userIsAdmin();
+    }
+
+    public static function canCreate(): bool
+    {
+        return self::userCanAny(["manage_products","manage_inventory","manage_sale"]) || self::userIsAdmin();
+    }
+
+    public static function canEdit($record): bool
+    {
+        return self::userCanAny(["manage_products","manage_inventory","manage_sale"]) || self::userIsAdmin();
+    }
+
+    public static function canDelete($record): bool
+    {
+        return self::userCanAny(["manage_products","manage_inventory","manage_sale"]) || self::userIsAdmin();
+    }
     protected static ?string $model = StockMovement::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-adjustments-horizontal';
@@ -78,8 +78,8 @@ class StockMovementResource extends Resource
                         default => 'primary',
                     }),
                 Tables\Columns\TextColumn::make('quantity'),
-                Tables\Columns\TextColumn::make('cost_price')->money('usd', true),
-                Tables\Columns\TextColumn::make('selling_price')->money('usd', true),
+                Tables\Columns\TextColumn::make('cost_price')->money('KHR', true),
+                Tables\Columns\TextColumn::make('selling_price')->money('KHR', true),
                 Tables\Columns\TextColumn::make('movement_date')->date(),
                 Tables\Columns\TextColumn::make('created_at')->date(),
             ])
@@ -104,16 +104,16 @@ class StockMovementResource extends Resource
             ])
             ->actions([
                 Tables\Actions\ViewAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["manage_products","manage_inventory","manage_sale"]) || self::userIsAdmin()),
                 Tables\Actions\EditAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","update"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["manage_products","manage_inventory","manage_sale"]) || self::userIsAdmin()),
                 Tables\Actions\DeleteAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userCanAny(["manage_products","manage_inventory","manage_sale"]) || self::userIsAdmin()),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make()
-                        ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin()),
+                        ->visible(fn (): bool => self::userCanAny(["manage_products","manage_inventory","manage_sale"]) || self::userIsAdmin()),
                 ]),
             ]);
     }

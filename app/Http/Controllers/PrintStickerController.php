@@ -49,7 +49,7 @@ class PrintStickerController extends Controller
             'totalAmount' => $totalAmount,
         ])->render();
 
-        $mpdf = $this->generateMpdf($html, 72, 297); 
+        $mpdf = $this->generateMpdf($html, 80, 297); 
         return $mpdf->Output('sticker-' . $saleId . '-' . now()->format('Y-m-d') . '.pdf', 'I');
     }
 
@@ -60,7 +60,7 @@ class PrintStickerController extends Controller
 
         $html = view('exports.multi-sticker', ['sales' => $sales])->render();
 
-        $mpdf = $this->generateMpdf($html, 72, 297);  
+        $mpdf = $this->generateMpdf($html, 80, 297);  
         return $mpdf->Output('stickers-' . now()->format('Y-m-d') . '.pdf', 'I');
     }
 }

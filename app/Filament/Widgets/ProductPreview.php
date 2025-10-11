@@ -60,7 +60,7 @@ class ProductPreview extends BaseWidget
 
                 Tables\Columns\TextColumn::make('unit_price')
                     ->label('Price')
-                    ->money('USD')
+                    ->money('KHR')
                     ->sortable(),
             ])
             ->actions([

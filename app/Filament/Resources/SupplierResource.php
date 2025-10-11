@@ -20,22 +20,22 @@ class SupplierResource extends Resource
     // Permission-based access control
     public static function canViewAny(): bool
     {
-        return self::userCanAny(['*']) || self::userIsAdmin();
+        return  self::userIsAdmin();
     }
  
     public static function canCreate(): bool
     {
-        return self::userCanAny(['*']) || self::userIsAdmin();
+        return  self::userIsAdmin();
     }
  
     public static function canEdit($record): bool
     {
-        return self::userCanAny(['*']) || self::userIsAdmin();
+        return  self::userIsAdmin();
     }
  
     public static function canDelete($record): bool
     {
-        return self::userCanAny(['*']) || self::userIsAdmin();
+        return  self::userIsAdmin();
     }
 
     protected static ?string $model = Supplier::class;

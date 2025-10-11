@@ -59,12 +59,12 @@ class RecentStockMovements extends BaseWidget
                 
                 Tables\Columns\TextColumn::make('cost_price')
                     ->label('Cost Price')
-                    ->money('USD')
+                    ->money('KHR')
                     ->sortable(),
                 
                 Tables\Columns\TextColumn::make('selling_price')
                     ->label('Selling Price')
-                    ->money('USD')
+                    ->money('KHR')
                     ->sortable(),
                 
                 Tables\Columns\TextColumn::make('note')

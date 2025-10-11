@@ -67,7 +67,7 @@ class AuditLogResource extends Resource
 
     public static function table(\Filament\Tables\Table $table): \Filament\Tables\Table{
         $bulkActions = [];
-        if (self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles"]) || self::userIsAdmin()) {
+        if (self::userIsAdmin()) {
             $bulkActions[] = Tables\Actions\DeleteBulkAction::make()
                 ->requiresConfirmation();
         }
@@ -113,16 +113,16 @@ class AuditLogResource extends Resource
                 ])
             ->actions([
                 Tables\Actions\ViewAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","read"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userIsAdmin()),
                 Tables\Actions\EditAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","update"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userIsAdmin()),
                 Tables\Actions\DeleteAction::make()
-                    ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin()),
+                    ->visible(fn (): bool => self::userIsAdmin()),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make()
-                        ->visible(fn (): bool => self::userCanAny(["manage_users","manage_products","manage_purchases","view_reports","manage_settings","manage_inventory","manage_sales","manage_roles","delete"]) || self::userIsAdmin()),
+                        ->visible(fn (): bool => self::userIsAdmin()),
                 ]),
             ])
             ->bulkActions(!empty($bulkActions) ? [Tables\Actions\BulkActionGroup::make($bulkActions)] : [])

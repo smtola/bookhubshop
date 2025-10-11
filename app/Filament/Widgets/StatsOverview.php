@@ -75,7 +75,7 @@ class StatsOverview extends BaseWidget
             ->toArray();
 
         return [
-            Stat::make('Revenue', '$' . number_format($totalRevenue / 1000, 2) . 'K')
+            Stat::make('Revenue', 'KHR ' . number_format($totalRevenue / 1000, 2) . 'K')
                 ->description($revenueDescription)
                 ->descriptionIcon($revenueChange >= 0
                     ? 'heroicon-m-arrow-trending-up'
