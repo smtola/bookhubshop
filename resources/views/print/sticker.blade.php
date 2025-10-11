@@ -32,7 +32,7 @@
         }
         *,body {
             font-family: 'Khmer OS', sans-serif;
-            font-size: 12px;
+            font-size: 10px;
             width: 80mm;
             margin: 0 auto;
             -webkit-print-color-adjust: exact;
@@ -53,11 +53,12 @@
         .item-head {
             text-align: center;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 11px;
         }
 
         .field {
-            display: inline-block;
+            display: flex;
+            justify-content: space-between;
             margin-bottom: 2px;
         }
 
@@ -65,9 +66,6 @@
             font-weight: bold;
         }
 
-        .field-value{
-            float: right;
-        }
 
         .products {
             margin-top: 3px;
@@ -89,7 +87,7 @@
 
         .footer {
             font-weight: bold;
-            font-size: 12px;
+            font-size: 10px;
             margin-top: 4px;
             border-top: 1px dashed #ccc;
         }
@@ -105,7 +103,7 @@
 
         th, td {
             font-family: 'notosanskhmer';
-            font-size: 11px;
+            font-size: 10px;
         }
 
         th {
@@ -158,8 +156,22 @@
         <div class="header">
             <div class="item-head">SHIPPING LABEL</div>
             <div class="footer">
-                <div>លេខវិក្កយបត្រ: {{ $sale->reference ?? 'N/A' }}</div>
-                <div>ថ្ងៃចេញវិក្កយបត្រ: {{ now()->format('d-m-Y H:i A') }}</div>
+                <div style="display: flex; justify-content:space-between;">
+                    <span>
+                        លេខវិក្កយបត្រ:
+                    </span>
+                    <span>
+                        {{ $sale->reference ?? 'N/A' }}
+                    </span>
+                </div>
+                <div style="display: flex; justify-content:space-between;">
+                    <span>
+                        ថ្ងៃចេញវិក្កយបត្រ: 
+                    </span>
+                    <span>
+                        {{ now()->format('d-m-Y H:i A') }}
+                    </span>
+                </div>
             </div>
         </div>
         
@@ -217,139 +229,8 @@
         <div class="total">
             <span class="">តម្លៃសរុប: {{ $totalAmount }}</span>
         </div>
-        
-        <!-- Safari/iOS Print Button -->
-        <div id="printButtonContainer" style="text-align: center; margin-top: 15px; padding: 10px;">
-            <button id="safariPrintButton" class="safari-print-button" onclick="handleSafariPrint()">
-                🖨️ Print Sticker
-            </button>
-            <p style="font-size: 12px; color: #666; margin-top: 8px;">
-                Click to print this shipping label
-            </p>
-        </div>
     </div>
 
-    <script>
-        // Detect Safari and iOS
-        function isSafari() {
-            return /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-        }
-
-        function isIOS() {
-            return /iPad|iPhone|iPod/.test(navigator.userAgent);
-        }
-
-        function isMobile() {
-            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        }
-
-        // Safari/iOS specific print handling
-        function handleSafariPrint() {
-            console.log('Safari print triggered');
-            
-            if (isIOS() || isSafari()) {
-                // For Safari and iOS, use a more direct approach
-                try {
-                    // Hide the print button before printing
-                    document.getElementById('printButtonContainer').style.display = 'none';
-                    
-                    // Trigger print
-                    window.print();
-                    
-                    // Show button again after a delay (in case print is cancelled)
-                    setTimeout(function() {
-                        document.getElementById('printButtonContainer').style.display = 'block';
-                    }, 2000);
-                    
-                } catch (e) {
-                    console.error('Safari print error:', e);
-                    // Fallback: show button again
-                    document.getElementById('printButtonContainer').style.display = 'block';
-                }
-            } else {
-                // For other browsers, use standard approach
-                window.print();
-            }
-        }
-
-        // Auto-print attempt for all browsers
-        function attemptAutoPrint() {
-            console.log('Attempting auto-print for all browsers');
-            
-            // Immediate attempt
-            try {
-                console.log('Immediate auto-print attempt');
-                window.print();
-            } catch (e) {
-                console.log('Immediate print failed:', e);
-            }
-            
-            // Multiple attempts with different timing for better success rate
-            setTimeout(function() {
-                console.log('Auto-print attempt 1 (100ms)');
-                window.print();
-            }, 100);
-            
-            setTimeout(function() {
-                console.log('Auto-print attempt 2 (300ms)');
-                window.print();
-            }, 300);
-            
-            setTimeout(function() {
-                console.log('Auto-print attempt 3 (500ms)');
-                window.print();
-            }, 500);
-            
-            setTimeout(function() {
-                console.log('Auto-print attempt 4 (1000ms)');
-                window.print();
-            }, 1000);
-            
-            // Show manual button as fallback after 3 seconds
-            setTimeout(function() {
-                console.log('Showing manual print button as fallback');
-                document.getElementById('printButtonContainer').style.display = 'block';
-            }, 3000);
-        }
-
-        // Initialize when page loads
-        document.addEventListener('DOMContentLoaded', function() {
-            console.log('Page loaded - Browser:', navigator.userAgent);
-            console.log('Is Safari:', isSafari());
-            console.log('Is iOS:', isIOS());
-            console.log('Is Mobile:', isMobile());
-            
-            // Attempt auto-print for all browsers
-            attemptAutoPrint();
-        });
-
-        // Fallback for when DOMContentLoaded might not fire
-        window.addEventListener('load', function() {
-            console.log('Window loaded - attempting auto-print');
-            attemptAutoPrint();
-        });
-
-        // Immediate attempt if page is already loaded
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', attemptAutoPrint);
-        } else {
-            console.log('Document already loaded - attempting auto-print immediately');
-            setTimeout(attemptAutoPrint, 50);
-        }
-
-        // Handle print dialog events (Safari specific)
-        window.addEventListener('beforeprint', function() {
-            console.log('Before print event');
-            document.getElementById('printButtonContainer').style.display = 'none';
-        });
-
-        window.addEventListener('afterprint', function() {
-            console.log('After print event');
-            // Show button again after printing
-            setTimeout(function() {
-                document.getElementById('printButtonContainer').style.display = 'block';
-            }, 500);
-        });
-    </script>
+    
 </body>
 </html>
