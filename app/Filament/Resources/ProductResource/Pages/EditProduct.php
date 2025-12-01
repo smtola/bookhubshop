@@ -23,6 +23,19 @@ class EditProduct extends EditRecord
     protected function afterSave(): void
     {
         $product = $this->record;
+        
+        // Auto-calculate items_per_set for set products
+        if ($product->sale_type === 'set') {
+            $setItems = $product->setItems;
+            $totalItems = 0;
+            
+            foreach ($setItems as $item) {
+                $totalItems += (int) $item->quantity;
+            }
+            
+            $product->update(['items_per_set' => $totalItems]);
+        }
+        
         $originalQuantity = $product->getOriginal('quantity_available');
         $newQuantity = $product->quantity_available;
         

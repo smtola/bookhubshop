@@ -47,7 +47,7 @@ class UserResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')->required(),
                 Forms\Components\TextInput::make('email')->email()->unique(ignoreRecord: true)->required(),
-                Forms\Components\TextInput::make('password')->password()->required(),
+                Forms\Components\TextInput::make('password')->password(),
                 Forms\Components\Select::make('role_id')
                     ->relationship('role', 'name')
                     ->required(),

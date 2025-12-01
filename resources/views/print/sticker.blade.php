@@ -66,6 +66,9 @@
             font-weight: bold;
         }
 
+        .field-value {
+            font-weight: bold;
+        }
 
         .products {
             margin-top: 3px;
@@ -119,6 +122,7 @@
         /* Safari and iOS specific styles */
         @media print {
             body {
+                margin:10px;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -154,6 +158,7 @@
 <body>
     <div class="sticker">
         <div class="header">
+            <div class="item-head">តៀមតម្រា - Tiem Domra</div>
             <div class="item-head">SHIPPING LABEL</div>
             <div class="footer">
                 <div style="display: flex; justify-content:space-between;">
@@ -207,16 +212,32 @@
                     <tr>
                         <th style="border-bottom: 1px dashed #000; text-align: left; padding: 3px;">សៀវភៅ</th>
                         <th style="border-bottom: 1px dashed #000; text-align: center; padding: 3px;">ចំនួន</th>
-                        <th style="border-bottom: 1px dashed #000; text-align: right; padding: 3px;">តម្លៃសរុប</th>
+                        <th style="border-bottom: 1px dashed #000; text-align: center; padding: 3px;">តម្លៃសរុប</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($sale->items as $item)
-                        <tr>
-                            <td style="padding: 2px 3px;">{{ $item->product->name ?? 'N/A' }}</td>
-                            <td style="text-align: center; padding: 2px 3px;">{{ $item->quantity }}</td>
-                            <td style="text-align: right; padding: 2px 3px;">{{ number_format($item->subtotal, 2) }} KHR</td>
-                        </tr>
+                        @if(($item->product->sale_type ?? 'individual') === 'set' && $item->product->setItems()->exists())
+                            <tr>
+                                <td style="padding: 2px 3px;">
+                                    <div>{{ $item->product->name ?? 'N/A' }}</div>
+                                    <div style="font-size: 9px; color: #666;">
+                                        {{ $item->product->items_per_set ?? 1 }} items/set: 
+                                        {{ collect($item->product->setItems)->map(function($setItem) {
+                                            return ($setItem->itemProduct->name ?? 'N/A') . ' × ' . $setItem->quantity;
+                                        })->implode(', ') }}
+                                    </div>
+                                </td>
+                                <td style="text-align: center; padding: 2px 3px;">{{ $item->quantity }}</td>
+                                <td style="text-align: right; padding: 2px 3px;">{{ number_format($item->selling_price * $item->quantity, 0) }} KHR</td>
+                            </tr>
+                        @else
+                            <tr>
+                                <td style="padding: 2px 3px;">{{ $item->product->name ?? 'N/A' }}</td>
+                                <td style="text-align: center; padding: 2px 3px;">{{ $item->quantity }}</td>
+                                <td style="text-align: right; padding: 2px 3px;">{{ number_format($item->selling_price * $item->quantity, 0) }} KHR</td>
+                            </tr>
+                        @endif
                     @endforeach
                 </tbody>
             </table>
@@ -226,11 +247,22 @@
             
         </div>
         
-        <div class="total">
-            <span class="">តម្លៃសរុប: {{ $totalAmount }}</span>
+        <div class="total"> 
+            <span >តម្លៃសរុប: {{ $subtotal }} </span> <br/>
+            <span >ចុះតម្លៃក្នុងការលក់: {{ $total_discount }} </span> <br/>
+            <span >ពន្ធក្នុងការលក់ (VAT): {{ $tax }} </span> <br/>
+            <span>ថ្លៃដឹកជញ្ជូន: {{ $delivery_fee }} </span>
+                <br/>
+            <span >ប្រាក់ដែលត្រូវបង់: {{ $grand_total }} </span> <br/>
+        </div>
+        <div style="font-weight:bold; text-align:center; text-size:12px;">
+            <hr>
+            <span >ស្ថានភាព: {{$payment_method}}</span>
+            @if($sale->remark)
+                <br/>
+            <span >ចំណាំ: {{ $sale->remark }}</span>
+            @endif
         </div>
     </div>
-
-    
 </body>
 </html>

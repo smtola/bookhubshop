@@ -12,12 +12,18 @@ use App\Filament\Widgets\StockMovementsChart;
 use App\Filament\Widgets\RecentStockMovements;
 use App\Filament\Widgets\ProductPreview;
 use Filament\Pages\Page;
+use Illuminate\Support\Carbon;
 
 class DashboardPage extends Page
 {
     protected static ?string $navigationIcon = 'heroicon-o-home';
     protected static ?string $title = 'Dashboard';
     protected static string $view = 'filament.pages.dashboard-page';
+
+    // --- Global filter properties ---
+    public ?string $startDate = null;
+    public ?string $endDate = null;
+    public ?string $range = 'this_month'; // today, this_week, this_month, custom
 
     public function getWidgets(): array
     {
@@ -34,8 +40,26 @@ class DashboardPage extends Page
         ];
     }
 
-    public function getColumn(): int | string | array
+    public function getColumn(): int|string|array
     {
         return 2;
+    }
+
+    // --- Apply the filter ---
+    public function applyDateFilter()
+    {
+        $this->emit('dateFilterUpdated', [
+            'startDate' => $this->startDate,
+            'endDate' => $this->endDate,
+            'range' => $this->range,
+        ]);
+    }
+
+    public function resetDateFilter()
+    {
+        $this->startDate = null;
+        $this->endDate = null;
+        $this->range = 'this_month';
+        $this->applyDateFilter();
     }
 }

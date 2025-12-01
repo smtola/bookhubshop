@@ -60,6 +60,7 @@ class RoleResource extends Resource
                     'manage_sale' => 'Manage Sale',
                     'manage_products' => 'Manage Products',
                     'manage_inventory' => 'Manage Inventory',
+                    'manage_store' => 'Manage Store',
                 ])
                 ->columns(2)
                 ->gridDirection('row')
