@@ -24,3 +24,9 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 envvendor.zip
+env
+fix-php-extensions.sh
+fix-server-composer.sh
+PHP-EXTENSION-FIX-INSTRUCTIONS.md
+PRODUCT_SETS_GUIDE.md
+SERVER-FIX-INSTRUCTIONS.md
